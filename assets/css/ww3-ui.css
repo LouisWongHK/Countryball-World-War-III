@@ -1,0 +1,57 @@
+/* Countryball WW3 menu skin. Load LAST. Does not style the combat HUD. */
+@import url('https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap');
+:root{--ink:#1b1712;--sea:#1f5c8f;--deep:#123a5e;--paper:#f4e5b8;--red:#d62f3b;--gold:#f6b52e}
+.scr{background:radial-gradient(circle at 70% 20%,var(--sea),var(--deep) 70%)!important;color:var(--paper)!important;font-family:Nunito,system-ui,sans-serif!important;overflow:auto!important;box-sizing:border-box}
+.scr::before,.scr::after{display:none!important}
+.scr h1,.scr h2,.scr h3,.scr button,.menuTile b{font-family:'Lilita One',Impact,sans-serif!important;font-weight:400!important;letter-spacing:0!important}
+.scr h1,.scr h1 span{color:var(--paper)!important;text-shadow:0 5px 0 var(--ink)}
+.scr h1{font-size:clamp(34px,5.5vh,56px)!important;margin:4px 0!important}
+.scr .eyebrow{display:none!important}
+.scr button{background:var(--paper)!important;color:var(--ink)!important;border:3px solid var(--ink)!important;border-radius:14px!important;box-shadow:0 5px 0 var(--ink)!important;clip-path:none!important;cursor:pointer;transition:transform .1s}
+.scr button:hover:not(:disabled){transform:translateY(-3px)}.scr button:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--ink)!important}
+.scr button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.scr button:disabled{opacity:.5;cursor:not-allowed}
+.scr button.go,.scr .primaryTile{background:var(--red)!important;color:#fff!important}
+.scr button.on,.scr button.sel,.scr button.active,.scr button.selected,.scr button[aria-pressed=true]{background:var(--gold)!important}
+.scr button *{color:inherit!important}
+.briefPanel,.lobbyPanel,.lobbyTheatre,.lobbyLaunchPanel,.storyFrame,.armoryPanel,.barracksPanel,.conquestMapPanel,.conquestSidePanel,.remembranceSection,#campaignCatalogue>*,#difficultyOptions>*{background:var(--paper)!important;color:var(--ink)!important;border:3px solid var(--ink)!important;border-radius:16px!important;box-shadow:0 6px 0 var(--ink)!important}
+:is(.briefPanel,.lobbyPanel,.lobbyTheatre,.lobbyLaunchPanel,.storyFrame,.armoryPanel,.barracksPanel,.conquestMapPanel,.conquestSidePanel,.remembranceSection,#campaignCatalogue>*,#difficultyOptions>*) :is(h1,h2,h3,p,small,b,span){color:var(--ink)!important;text-shadow:none}
+/* title */
+#landing .heroCoordinates,#landing .heroMark,#landing .heroKicker{display:none!important}
+#landing .heroWrap{position:absolute;left:6vw;top:14vh;max-width:46vw;text-align:left;z-index:2}
+#landing .heroTitle{font-size:min(7vw,13vh)!important;line-height:.95!important}
+#landing .heroTitle em{display:inline-block;font-style:normal;color:var(--red);background:var(--paper);border:6px solid var(--red);border-radius:16px;padding:0 .2em;transform:rotate(-7deg);text-shadow:none;margin-top:.15em}
+#landing .heroGo{font-size:30px!important;padding:16px 38px!important;margin-top:3vh}
+#ww3pit{position:absolute;right:0;bottom:0;width:48vw;height:100%}
+#ww3pit button{position:absolute;left:0;top:0;padding:0;background:none!important;border:0!important;box-shadow:none!important;transition:none;transform-origin:0 0}
+/* main menu */
+#mainMenu .menuTiles{display:grid!important;grid-template-columns:1.4fr 1fr 1fr!important;grid-auto-rows:min(20vh,170px);gap:18px!important;width:min(1100px,92vw)!important;margin:14px auto!important}
+#mainMenu .menuTile{position:relative;margin:0!important;width:auto!important;height:auto!important;min-height:0!important;padding:14px 18px!important;text-align:left;overflow:hidden}
+#mainMenu .primaryTile{grid-row:span 2}
+#mainMenu .menuTile b{display:block;font-size:26px!important}#mainMenu .menuTile small{display:block;max-width:75%}
+#mainMenu .menuTile svg{position:absolute;right:10px;bottom:8px;width:64px;height:64px}#mainMenu .primaryTile svg{width:150px;height:150px}
+#mainMenu .commandStrip{display:none!important}
+#mainMenu,#campaignHub,#difficultyScreen,#introScreen,#briefingScreen,#armoryScreen,#personnelScreen,#remembranceScreen,#manualScreen,#conquestScreen{padding:2.5vh 3vw!important}
+/* wide layouts */
+#campaignCatalogue{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;max-height:62vh;overflow:auto;padding:6px}
+#briefingScreen .briefGrid{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:14px}
+#briefingDialogue{max-height:24vh;overflow:auto}
+#armoryStore,#barracksContent{max-height:60vh;overflow:auto}
+#conquestScreen .conquestRules,#conquestScreen .conquestBrief{display:none!important}
+#conquestScreen .conquestLayout{display:grid!important;grid-template-columns:2fr 1fr;gap:16px;height:60vh}
+#conquestScreen .conquestLayout>*{overflow:auto;min-height:0}
+/* tabs */
+.ww3tabs{display:flex;gap:12px;justify-content:center;margin:8px 0 14px}.ww3tabs button{padding:8px 20px;font-size:19px}
+#quickScreen .customManual{display:none!important}
+#quickScreen .lobbyMainGrid{display:block!important}
+#quickScreen:not([data-step="0"]) .lobbyTheatre,#quickScreen:not([data-step="1"]) .lobbyMapPanel,#quickScreen:not([data-step="2"]) .lobbyMatchPanel,#quickScreen:not([data-step="3"]) .lobbyForcePanel{display:none!important}
+#quickScreen .lobbyPanel,#quickScreen .lobbyTheatre{max-height:56vh;overflow:auto}
+#remembranceScreen:not([data-step="0"]) .remembranceSection:nth-of-type(1),#remembranceScreen:not([data-step="1"]) .remembranceSection:nth-of-type(2),#remembranceScreen:not([data-step="2"]) .remembranceSection:nth-of-type(3){display:none!important}
+.remembranceSection{max-height:52vh;overflow:auto}
+/* intro */
+#ww3intro{position:fixed;inset:0;z-index:9999;background:#1b1712;color:#f4e5b8;display:grid;place-content:center;justify-items:center;gap:28px;font:40px 'Lilita One',Impact;cursor:pointer}
+#ww3intro div{display:flex;gap:14px}#ww3intro span{animation:drop .6s cubic-bezier(.3,1.5,.6,1) backwards}#ww3intro small{font:16px Nunito,sans-serif}
+@keyframes drop{from{transform:translateY(-70vh)}}
+@media(max-width:900px){#ww3pit{display:none}#landing .heroWrap{max-width:88vw}#mainMenu .menuTiles,#briefingScreen .briefGrid,#conquestScreen .conquestLayout{grid-template-columns:1fr!important;height:auto}}
+@media(prefers-reduced-motion:reduce){#ww3intro span{animation:none}.scr button{transition:none}}
+#mainMenu #openRemembrance{grid-column:1/-1}#mainMenu .menuTiles{grid-auto-rows:min(17vh,150px)!important}
