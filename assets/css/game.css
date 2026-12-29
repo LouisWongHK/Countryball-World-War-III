@@ -693,3 +693,11 @@ button{min-height:38px}
 @media(max-width:900px){.lobbyMapLayout{grid-template-columns:minmax(0,1.2fr) minmax(240px,.8fr)}}
 @media(max-width:620px){.lobbyMapLayout{grid-template-columns:1fr}.lobbyMapBrowser .mapChoiceGrid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:310px}.lobbyMapBrowser .mapChoice{grid-template-columns:1fr;grid-template-rows:auto auto;align-items:start}.lobbyMapBrowser .mapChoice .mapPreview{grid-row:1;width:100%;height:auto;aspect-ratio:10/3}.lobbyLaunchCopy{align-items:flex-start;flex-direction:column;gap:7px}.summaryForces{flex-wrap:wrap}.summaryMeta{gap:4px}}
 @media(max-width:390px){.lobbyMapBrowser .mapChoiceGrid{grid-template-columns:1fr}}
+
+/* settings dialog replaces the floating language button */
+#languageToggle{display:none!important}
+#openSettings{display:block;margin:0 0 12px auto;min-height:42px;padding:8px 18px;cursor:pointer}
+#settings{margin:auto;width:min(360px,90vw);padding:24px;background:#1d2119;color:#eee6cf;border:2px solid #8a7b4c}
+#settings::backdrop{background:#000a}
+#settings button{display:block;width:100%;margin-top:10px;min-height:46px;cursor:pointer}
+@media(min-width:1500px) and (min-height:850px){.scr>*{zoom:1.2}}
