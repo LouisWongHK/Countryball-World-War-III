@@ -1,0 +1,192 @@
+/* IRON LINE v0.20.0 — infantry protection and force caps.
+   Loaded after all game modules so this layer changes the live battle roster.
+*/
+(()=>{
+"use strict";
+const VERSION="0.20.1";
+const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+// Rebuild the live national roster before the next battle. Every assistant carries a personal rifle;
+// launcher/LMG operators retain their specialist weapon. CLS is a trained rifleman, not a dedicated medic.
+const member=(w,s,n,extra={})=>M(w,s,n,extra);
+const team=(w,s,n,count,extra={})=>Array.from({length:count},(_,i)=>member(w,s,count>1?n+" "+(i+1):n,extra));
+const nationalRoster={
+ us:{
+  rifle:["US rifle squad · M4A1 / two fire teams",[...team("m4a1","m4","M4A1 rifleman",3),member("m249","lmg","M249 automatic rifleman · Alpha"),member("m249","lmg","M249 automatic rifleman · Bravo"),member("m320","gp","M320 grenadier · Alpha"),member("m320","gp","M320 grenadier · Bravo"),member("at4","at4","AT4 light anti-armour rifleman"),member("m4a1","m4","M4A1 rifleman · CLS trained",{cls:true})]],
+  assault:["US assault squad · M27 IAR",[...team("m27","m4","M27 IAR rifleman",3),member("m240b","pkm","M240B support gunner"),member("m27","m4","M27 IAR machine-gun assistant"),member("m320","gp","M320 grenadier"),member("at4","at4","AT4 assault anti-armour rifleman"),member("m27","m4","M27 IAR assault rifleman")]],
+  recon:["US reconnaissance patrol",[...team("m4a1","m4","M4A1 scout",2),member("m110","dmr","M110 marksman"),member("m4a1","m4","M4A1 observer")]],
+  sf:["US special operations team",[...team("mk18","m4","Mk 18 CQBR operator",2),member("m110","dmr","M110 precision marksman"),member("m249","lmg","Mk 46 support gunner"),member("m320","gp","M320 grenadier"),member("mk18","m4","Mk 18 CLS-trained operator",{cls:true}),member("mk18","m4","Mk 18 CQBR operator")]],
+  mg:["US M240B machine-gun team",[member("m240b","pkm","M240B gunner"),member("m4a1","m4","M4A1 assistant gunner"),member("m4a1","m4","M4A1 security")]],
+  eng:["US combat engineer assault section",[...team("m4a1","m4","M4A1 assault engineer",3),member("m249","lmg","M249 engineer support gunner"),member("m4a1","m4","M4A1 breacher · CLS trained",{cls:true})]],
+  rpg:["US light anti-armour team",[member("at4","at4","AT4 operator"),member("m4a1","m4","M4A1 assistant / security")]],
+  atgm:["US Javelin anti-tank team",[member("javelin","javelin","Javelin gunner"),member("m4a1","m4","M4A1 assistant / CLU carrier"),member("m4a1","m4","M4A1 security")]],
+  drone:["FPV / drone team",[member("fpv","remote","FPV / drone operator"),member("m4a1","m4","M4A1 security"),member("m4a1","m4","M4A1 assistant")]],
+  sniper:["US sniper pair",[member("m110","dmr","M110 marksman"),member("m4a1","m4","M4A1 spotter")]]
+ },
+ cn:{
+  rifle:["PLA line squad · QBZ-95",[...team("qbz95","qbz","QBZ-95 rifleman",4),member("qjb201","lmg","QJB-201 automatic rifleman"),member("qlg10","gp","QLG-10 grenadier"),member("pf89","rpg","PF-89 anti-armour operator"),member("qbz95","qbz","QBZ-95 anti-armour assistant"),member("qbz95","qbz","QBZ-95 rifleman · CLS trained",{cls:true})]],
+  assault:["PLA assault squad · QBZ-95",[...team("qbz95","qbz","QBZ-95 assault rifleman",3),member("qjb201","lmg","QJB-201 automatic rifleman"),member("qlg10","gp","QLG-10 grenadier"),member("pf89","rpg","PF-89 assault anti-armour operator"),member("qbz95","qbz","QBZ-95 CLS-trained rifleman",{cls:true}),member("qbz95","qbz","QBZ-95 assault rifleman")]],
+  recon:["PLA reconnaissance squad",[...team("qbz95","qbz","QBZ-95 scout",2),member("qbu191","dmr","QBU-191 marksman"),member("qbz95","qbz","QBZ-95 observer")]],
+  sf:["PLA special operations squad",[...team("qbz191","qbz","QBZ-191 operator",2),member("qbu191","dmr","QBU-191 marksman"),member("qjy201","lmg","QJY-201 support gunner"),member("qlg10","gp","QLG-10 grenadier"),member("qbz191","qbz","QBZ-191 CLS-trained operator",{cls:true})]],
+  mg:["PLA QJY-201 machine-gun team",[member("qjy201","lmg","QJY-201 gunner"),member("qbz95","qbz","QBZ-95 assistant"),member("qbz95","qbz","QBZ-95 security")]],
+  eng:["PLA assault engineer section",[...team("qbz95","qbz","QBZ-95 assault engineer",3),member("qjb201","lmg","QJB-201 engineer support gunner"),member("qbz95","qbz","QBZ-95 breacher · CLS trained",{cls:true})]],
+  rpg:["PLA PF-89 rocket team",[member("pf89","rpg","PF-89 operator"),member("qbz95","qbz","QBZ-95 assistant"),member("qbz95","qbz","QBZ-95 security")]],
+  atgm:["PLA HJ-12 anti-tank team",[member("hj12","hj","HJ-12 missile operator"),member("qbz95","qbz","QBZ-95 assistant / sight carrier"),member("qbz95","qbz","QBZ-95 security")]],
+  drone:["FPV / drone team",[member("ch901","remote","CH-901 / FPV drone operator"),member("qbz95","qbz","QBZ-95 security"),member("qbz95","qbz","QBZ-95 assistant")]],
+  sniper:["PLA sniper pair",[member("qbu202","dmr","QBU-202 precision marksman"),member("qbz95","qbz","QBZ-95 spotter")]]
+ },
+ ru:{
+  rifle:["Motostrelki · AK-74M (7 personnel)",[...team("ak74m","ak","AK-74M rifleman",3),member("rpk74","rpk","RPK-74M automatic rifleman"),member("gp25","gp","GP-25 grenadier"),member("rpg7v","rpg","RPG-7V anti-armour rifleman"),member("ak74m","ak","AK-74M rifleman · CLS trained",{cls:true})]],
+  assault:["Shturmoviki · AK-12",[...team("ak12","ak","AK-12 assault rifleman",3),member("pkp","pkm","PKP support gunner"),member("gp25","gp","GP-25 grenadier"),member("rpg7v","rpg","RPG-7V assault anti-armour rifleman"),member("ak12","ak","AK-12 CLS-trained rifleman",{cls:true}),member("ak12","ak","AK-12 assault rifleman")]],
+  recon:["Razvedka patrol",[...team("ak74m","ak","AK-74M scout",2),member("svd","dmr","SVD marksman"),member("ak74m","ak","AK-74M observer")]],
+  sf:["Spetsnaz assault group",[...team("ak12","ak","AK-12 operator",2),member("pkp","pkm","PKP support gunner"),member("svd","dmr","SVD marksman"),member("rpg7v","rpg","RPG-7V specialist"),member("ak12","ak","AK-12 CLS-trained operator",{cls:true})]],
+  mg:["PKP machine-gun team",[member("pkp","pkm","PKP gunner"),member("ak74m","ak","AK-74M assistant"),member("ak74m","ak","AK-74M security")]],
+  eng:["Shturmovaya inzhenernaya gruppa · assault engineers",[...team("ak12","ak","AK-12 assault engineer",3),member("pkp","pkm","PKP engineer support gunner"),member("ak12","ak","AK-12 breacher · CLS trained",{cls:true})]],
+  rpg:["RPG-7V rocket team",[member("rpg7v","rpg","RPG-7V operator"),member("ak74m","ak","AK-74M assistant")]],
+  atgm:["Kornet anti-tank team",[member("kornet","kornet","Kornet missile operator"),member("ak74m","ak","AK-74M assistant / tripod carrier"),member("ak74m","ak","AK-74M security")]],
+  drone:["FPV / drone team",[member("fpv","remote","FPV / drone operator"),member("ak74m","ak","AK-74M security"),member("ak74m","ak","AK-74M assistant")]],
+  babayaga:["Baba Yaga heavy bomber team",[member("babayaga","babayaga","Baba Yaga heavy UAV operator"),member("ak12","ak","AK-12 payload assistant"),member("ak12","ak","AK-12 security")]],
+  sniper:["SVD sniper pair",[member("svd","dmr","SVD marksman"),member("ak74m","ak","AK-74M spotter")]],
+  thermo:["RShG-2 thermobaric rocket team",[member("rshg2","rpg","RShG-2 thermobaric operator"),member("ak74m","ak","AK-74M assistant")]]
+ },
+ ua:{
+  rifle:["Line infantry · AK-74M + SVD",[...team("ak74m","ak","AK-74M rifleman",4),member("rpk74","rpk","RPK-74 automatic rifleman"),member("gp25","gp","GP-25 grenadier"),member("rpg7v","rpg","RPG-7V anti-armour rifleman"),member("svd","dmr","SVD marksman"),member("ak74m","ak","AK-74M rifleman · CLS trained",{cls:true})]],
+  assault:["Assault section · UAR-15",[...team("uar15","m4","UAR-15 assault rifleman",3),member("pkm","pkm","PKM support gunner"),member("gp25","gp","GP-25 grenadier"),member("rpg7v","rpg","RPG-7V assault anti-armour rifleman"),member("uar15","m4","UAR-15 CLS-trained rifleman",{cls:true}),member("uar15","m4","UAR-15 assault rifleman")]],
+  recon:["Ukrainian reconnaissance patrol",[...team("ak74m","ak","AK-74M scout",2),member("uar10","dmr","UAR-10 marksman"),member("ak74m","ak","AK-74M observer")]],
+  sf:["SSO special operations team",[...team("hk416","m4","HK416 operator",2),member("uar10","dmr","UAR-10 marksman"),member("pkm","pkm","PKM support gunner"),member("gp25","gp","GP-25 grenadier"),member("hk416","m4","HK416 CLS-trained operator",{cls:true})]],
+  mg:["PKM machine-gun team",[member("pkm","pkm","PKM gunner"),member("ak74m","ak","AK-74M assistant"),member("ak74m","ak","AK-74M security")]],
+  eng:["Ukrainian assault engineer section",[...team("ak74m","ak","AK-74M assault engineer",3),member("pkm","pkm","PKM engineer support gunner"),member("ak74m","ak","AK-74M breacher · CLS trained",{cls:true})]],
+  rpg:["RPG-7V rocket team",[member("rpg7v","rpg","RPG-7V operator"),member("ak74m","ak","AK-74M assistant")]],
+  atgm:["Stugna-P anti-tank team",[member("stugna","javelin","Stugna-P operator"),member("ak74m","ak","AK-74M assistant / sight carrier"),member("ak74m","ak","AK-74M security")]],
+  drone:["FPV / drone team",[member("fpv","remote","FPV / drone operator"),member("ak74m","ak","AK-74M security"),member("ak74m","ak","AK-74M assistant")]],
+  babayaga:["Baba Yaga heavy bomber team",[member("babayaga","babayaga","Baba Yaga heavy UAV operator"),member("ak74m","ak","AK-74M payload assistant"),member("ak74m","ak","AK-74M security")]],
+  sniper:["UAR-10 sniper pair",[member("uar10","dmr","UAR-10 marksman"),member("ak74m","ak","AK-74M spotter")]],
+  thermo:["Thermobaric rocket team",[member("rshg2","rpg","RShG-2 thermobaric operator"),member("ak74m","ak","AK-74M assistant")]]
+ },
+ tw:{
+  rifle:["ROC line infantry · T91",[...team("t91","t91","T91 rifleman",4),member("t74","lmg","T74 machine-gunner"),member("t85gl","t85","T85 grenade-launcher rifleman"),member("kestrel","at4","Kestrel light anti-armour operator"),member("t91","t91","T91 anti-armour assistant"),member("t91","t91","T91 rifleman · CLS trained",{cls:true})]],
+  assault:["ROC assault section",[...team("t91","t91","T91 assault rifleman",3),member("t74","lmg","T74 support gunner"),member("t85gl","t85","T85 grenadier"),member("kestrel","at4","Kestrel assault anti-armour operator"),member("t91","t91","T91 CLS-trained rifleman",{cls:true}),member("t91","t91","T91 assault rifleman")]],
+  recon:["ROC reconnaissance patrol",[...team("t91","t91","T91 scout",2),member("t93","dmr","T93 marksman"),member("t91","t91","T91 observer")]],
+  sf:["ROC special operations team",[...team("t91","t91","T91 special operations rifleman",2),member("t93","dmr","T93 precision marksman"),member("t74","lmg","T74 support gunner"),member("kestrel","at4","Kestrel anti-armour operator"),member("t91","t91","T91 CLS-trained operator",{cls:true})]],
+  mg:["T74 machine-gun team",[member("t74","lmg","T74 gunner"),member("t91","t91","T91 assistant"),member("t91","t91","T91 security")]],
+  eng:["ROC assault engineer section",[...team("t91","t91","T91 assault engineer",3),member("t74","lmg","T74 engineer support gunner"),member("t91","t91","T91 breacher · CLS trained",{cls:true})]],
+  rpg:["Kestrel light anti-armour team",[member("kestrel","at4","Kestrel operator"),member("t91","t91","T91 assistant")]],
+  atgm:["Javelin anti-tank team",[member("javelin","javelin","Javelin operator"),member("t91","t91","T91 assistant"),member("t91","t91","T91 security")]],
+  drone:["FPV / drone team",[member("fpv","remote","FPV / drone operator"),member("t91","t91","T91 security"),member("t91","t91","T91 assistant")]],
+  sniper:["T93 sniper pair",[member("t93","dmr","T93 marksman"),member("t91","t91","T91 spotter")]]
+ },
+ il:{
+  rifle:["Israeli infantry section · Tavor X95",[...team("tavorx95","tavor","Tavor X95 rifleman",4),member("negev","lmg","Negev light machine-gunner"),member("gl40","gp","40 mm grenade-launcher rifleman"),member("matador","rpg","MATADOR anti-armour rifleman"),member("tavorx95","tavor","Tavor X95 rifleman · CLS trained",{cls:true})]],
+  assault:["Israeli assault section",[...team("tavorx95","tavor","Tavor X95 assault rifleman",3),member("negev","lmg","Negev assault gunner"),member("gl40","gp","40 mm grenadier"),member("matador","rpg","MATADOR assault anti-armour rifleman"),member("tavorx95","tavor","Tavor X95 CLS-trained rifleman",{cls:true}),member("tavorx95","tavor","Tavor X95 assault rifleman")]],
+  recon:["Israeli reconnaissance patrol",[...team("tavorx95","tavor","Tavor X95 scout",2),member("sr25","dmr","SR-25 marksman"),member("tavorx95","tavor","Tavor X95 observer")]],
+  sf:["Israeli special operations team",[...team("tavorx95","tavor","Tavor X95 operator",2),member("sr25","dmr","SR-25 marksman"),member("negev","lmg","Negev support gunner"),member("gl40","gp","40 mm grenadier"),member("tavorx95","tavor","Tavor X95 CLS-trained operator",{cls:true})]],
+  mg:["Negev machine-gun team",[member("negev","lmg","Negev gunner"),member("tavorx95","tavor","Tavor X95 assistant"),member("tavorx95","tavor","Tavor X95 security")]],
+  eng:["Israeli assault engineer section",[...team("tavorx95","tavor","Tavor X95 assault engineer",3),member("negev","lmg","Negev engineer support gunner"),member("tavorx95","tavor","Tavor X95 breacher · CLS trained",{cls:true})]],
+  rpg:["MATADOR anti-armour team",[member("matador","rpg","MATADOR operator"),member("tavorx95","tavor","Tavor X95 assistant")]],
+  atgm:["SPIKE anti-tank team",[member("spike","spike","SPIKE missile operator"),member("tavorx95","tavor","Tavor X95 assistant"),member("tavorx95","tavor","Tavor X95 security")]],
+  drone:["FPV / drone team",[member("fpv","remote","FPV / drone operator"),member("tavorx95","tavor","Tavor X95 security")]],
+  sniper:["SR-25 sniper pair",[member("sr25","dmr","SR-25 marksman"),member("tavorx95","tavor","Tavor X95 spotter")]]
+ },
+ ir:{
+  rifle:["Iranian line squad · G3A3",[...team("g3a3","ak","G3A3 rifleman",4),member("pkm","pkm","PKM gunner"),member("hk79","gp","HK79 rifle-mounted grenade launcher"),member("rpg7v","rpg","RPG-7 anti-armour rifleman"),member("g3a3","ak","G3A3 rifleman · CLS trained",{cls:true})]],
+  assault:["Iranian assault squad · Khaybar",[...team("khaybar","ak","Khaybar assault rifleman",3),member("pkm","pkm","PKM support gunner"),member("hk79","gp","HK79 grenadier"),member("rpg7v","rpg","RPG-7 assault anti-armour rifleman"),member("khaybar","ak","Khaybar CLS-trained rifleman",{cls:true}),member("khaybar","ak","Khaybar assault rifleman")]],
+  recon:["Iranian reconnaissance patrol",[...team("khaybar","ak","Khaybar scout",2),member("svd","dmr","SVD marksman"),member("g3a3","ak","G3A3 observer")]],
+  sf:["Iranian special operations team",[...team("khaybar","ak","Khaybar operator",2),member("svd","dmr","SVD marksman"),member("pkm","pkm","PKM support gunner"),member("hk79","gp","HK79 grenadier"),member("khaybar","ak","Khaybar CLS-trained operator",{cls:true})]],
+  mg:["PKM machine-gun team",[member("pkm","pkm","PKM gunner"),member("g3a3","ak","G3A3 assistant"),member("g3a3","ak","G3A3 security")]],
+  eng:["Iranian assault engineer section",[...team("g3a3","ak","G3A3 assault engineer",3),member("pkm","pkm","PKM engineer support gunner"),member("g3a3","ak","G3A3 breacher · CLS trained",{cls:true})]],
+  rpg:["RPG-7 rocket team",[member("rpg7v","rpg","RPG-7 operator"),member("g3a3","ak","G3A3 assistant")]],
+  atgm:["Dehlavieh anti-tank team",[member("dehlavieh","kornet","Dehlavieh missile operator"),member("g3a3","ak","G3A3 assistant"),member("g3a3","ak","G3A3 security")]],
+  drone:["FPV / drone team",[member("fpv","remote","FPV / drone operator"),member("akm","ak","AKM security"),member("akm","ak","AKM assistant")]],
+  sniper:["SVD sniper pair",[member("svd","dmr","SVD marksman"),member("g3a3","ak","G3A3 spotter")]]
+ },
+ ps:{
+  rifle:["Light irregular infantry group · AKM",[...team("akm","ak","AKM rifleman",2),member("pkm","pkm","PKM gunner"),member("gp25","gp","GP-25 grenade-launcher rifleman"),member("rpg7v","rpg","RPG-7 anti-armour rifleman"),member("akm","ak","AKM rifleman · CLS trained",{cls:true})]],
+  assault:["Urban assault group · AKM",[...team("akm","ak","AKM assault rifleman",2),member("pkm","pkm","PKM support gunner"),member("gp25","gp","GP-25 grenadier"),member("rpg7v","rpg","RPG-7 assault anti-armour rifleman"),member("akm","ak","AKM CLS-trained rifleman",{cls:true})]],
+  recon:["Irregular reconnaissance cell",[...team("akm","ak","AKM scout",2),member("svd","dmr","SVD marksman")]],
+  sf:["Scenario special operations cell",[...team("akm","ak","AKM operator",2),member("svd","dmr","SVD marksman"),member("pkm","pkm","PKM support gunner"),member("akm","ak","AKM CLS-trained operator",{cls:true})]],
+  mg:["PKM machine-gun team",[member("pkm","pkm","PKM gunner"),member("akm","ak","AKM assistant")]],
+  eng:["Field assault engineering group",[member("akm","ak","AKM assault engineer"),member("pkm","pkm","PKM support gunner"),member("akm","ak","AKM breacher · CLS trained",{cls:true})]],
+  rpg:["RPG-7 team",[member("rpg7v","rpg","RPG-7 operator"),member("akm","ak","AKM assistant")]],
+  atgm:["Reported ATGM team",[member("kornet","kornet","ATGM operator · scenario-specific"),member("akm","ak","AKM assistant")]],
+  drone:["FPV / drone team",[member("fpv","remote","FPV / drone operator"),member("akm","ak","AKM security")]],
+  sniper:["SVD sniper pair",[member("svd","dmr","SVD marksman"),member("akm","ak","AKM spotter")]]
+ }
+};
+for(const [f,classes] of Object.entries(nationalRoster))for(const [k,[name,items]] of Object.entries(classes))SIDES[f][k]=[name,items];
+delete SIDES.ru.babayaga;
+for(const f of Object.keys(SIDES)){if(SIDES[f].drone)SIDES[f].drone[0]="FPV / Drone Team";if(SIDES[f].babayaga)SIDES[f].babayaga[0]="Baba Yaga heavy bomber team"}
+Object.assign(WP,{hk79:{...WP.gl,r:32,s:20,a:.71,cd:5.2,n:1,sp:2.5,sup:30}});
+KINDS.rifle.cost=160;KINDS.assault.cost=210;KINDS.recon.cost=190;KINDS.sf.cost=330;KINDS.mg.cost=145;KINDS.eng.cost=180;KINDS.rpg.cost=130;KINDS.atgm.cost=225;KINDS.drone.cost=185;KINDS.babayaga.cost=295;KINDS.sniper.cost=180;
+KINDS.thermo={cost:145,cd:24};if(!KEYS.includes("thermo"))KEYS.push("thermo");
+for(const f of ["ru","ua"]){if(!SIDES[f].thermo)SIDES[f].thermo=[f==="ru"?"RShG-2 thermobaric rocket team":"Thermobaric rocket team",[member("rshg2","rpg","RShG-2 thermobaric operator"),member(f==="ru"?"ak74m":"ak74m","ak",f==="ru"?"AK-74M assistant":"AK-74M assistant")]]}
+
+const oldSpawn=spawn;
+spawn=function(p,k,lane,free,at){
+ const u=oldSpawn(p,k,lane,free,at);
+ if(!u||u.K?.armor)return u;
+ if(k==="assault")for(const m of u.m){m.hp=50;m.max=50}
+ const baseArmour={rifle:.035,assault:.18,recon:.06,sf:.22,mg:.05,eng:.10,rpg:.04,atgm:.04,drone:.025,babayaga:.025,sniper:.06,thermo:.04}[k]||.035;
+ const armour=baseArmour;
+ const training={rifle:1,assault:1.20,recon:1.08,sf:1.28,mg:1.03,eng:1.1,rpg:1.02,atgm:1.05,drone:1.04,babayaga:1.05,sniper:1.14,thermo:1.02}[k]||1;
+ for(const m of u.m){
+  m.armourClass=armour;
+  m.damageReduction=armour;
+  m.trainingTier=training;
+  m.unitAcc=(m.unitAcc||0)+({rifle:0,assault:.18,recon:.09,sf:.22,mg:.02,eng:.08,rpg:.02,atgm:.04,drone:.03,babayaga:.03,sniper:.15,thermo:.02}[k]||0);
+  m.unitRate=(m.unitRate||0)+({rifle:0,assault:.18,recon:.06,sf:.20,mg:.03,eng:.05,rpg:.02,atgm:.03,drone:.02,babayaga:.02,sniper:.05,thermo:.02}[k]||0);
+  m.unitNerve=(m.unitNerve||0)+({rifle:0,assault:.20,recon:.08,sf:.26,mg:.04,eng:.08,rpg:.02,atgm:.04,drone:.04,babayaga:.04,sniper:.12,thermo:.02}[k]||0);
+  m._infantry20=true;
+ }
+ u.armourProfile=armour;
+ return u;
+};
+const oldFindRescuer=findRescuer;
+findRescuer=function(casualty){
+ const ordinary=oldFindRescuer(casualty);
+ const side=casualty.p,lane=casualty.lane??0;
+ let best=null,score=Infinity;
+ for(const u of G.U||[]){if(u.p!==side||u.K?.armor||u.lane!==lane)continue;
+  for(const m of u.m||[]){if(!m.cls||m.hp<=0||m.res||(m.pin||0)>78)continue;
+   const d=Math.hypot(m.x-casualty.x,m.y-casualty.y);if(d<46&&d<score){best=m;score=d}
+  }
+ }
+ if(!best)return ordinary;
+ if(!ordinary)return best;
+ const normal=Math.hypot(ordinary.x-casualty.x,ordinary.y-casualty.y);
+ return score<=normal+10?best:ordinary;
+};
+const oldShoot=shoot;
+shoot=function(u,m,wi,wname,dt){
+ // Hardened training reduces the incoming suppression penalty before accuracy and reload are calculated.
+ if(m&&u?.k==="assault")m.pin=Math.max(0,(m.pin||0)*.60);
+ else if(m&&u?.k==="sf")m.pin=Math.max(0,(m.pin||0)*.45);
+ return oldShoot(u,m,wi,wname,dt);
+};
+// Special forces deploy a short defensive smoke screen on first contact, with a squad-level cooldown.
+const oldHurt=hurt;
+hurt=function(u,m,d,by,kind){
+ const was=m?.hp||0;
+ const out=oldHurt(u,m,d,by,kind);
+ if(was>0&&m&&u&&!u.K?.armor&&u.k==="sf"&&d>0&&(u.autoSmokeT||0)<=0){
+  const alive=u.m.filter(x=>x.hp>0);
+  if(alive.length){
+   const x=alive.reduce((n,x)=>n+x.x,0)/alive.length,y=alive.reduce((n,x)=>n+x.y,0)/alive.length;
+   G.smokeZones=G.smokeZones||[];G.smokeZones.push({x,y,r:10,t:5.5,auto:true});
+   if(typeof smoke==="function")for(let i=0;i<5;i++)smoke(x+(Math.random()-.5)*5,y+(Math.random()-.5)*2,.2,2.2,3.5,"#77786f",.5);
+   u.autoSmokeT=24;
+   u.moraleShieldT=5.5;
+  }
+ }
+ return out;
+};
+const oldStep=step;
+step=function(dt){
+ if(G?.U)for(const u of G.U){u.autoSmokeT=Math.max(0,(u.autoSmokeT||0)-dt);if(u.moraleShieldT>0){u.moraleShieldT=Math.max(0,u.moraleShieldT-dt);for(const m of u.m||[])if(m.hp>0)m.unitNerve=Math.max(m.unitNerve||0,(m._baseNerve||0)+.12)}}
+ return oldStep(dt);
+};
+window.IRON_LINE_INFANTRY_V020=Object.freeze({version:VERSION,armour:{rifle:.035,assault:.18,recon:.06,sf:.22}});
+window.dispatchEvent(new CustomEvent("ironline:infantry-ready",{detail:{version:VERSION}}));
+})();
+/* draw each soldier with the model he actually carries */
+{const same={rpg7v:"rpg",gp25:"gp",m320:"gp",m203:"gp",gl:"gp",at4:"at4",javelin:"javelin",kornet:"kornet",dehlavieh:"kornet",spike:"spike",hj12:"hj",pkm:"pkm",thermo:"rshg2"};
+for(const S of Object.values(SIDES))for(const v of Object.values(S))if(Array.isArray(v)&&Array.isArray(v[1]))for(const m of v[1]){if(m.s==="remote")continue;const art=same[m.w]||(window.IRON_LINE_ART.RIFLES[m.w]||window.IRON_LINE_ART.TUBES[m.w]?m.w:null);if(art)m.s=art}}

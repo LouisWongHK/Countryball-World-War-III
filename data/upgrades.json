@@ -1,0 +1,30 @@
+{
+  "field": [
+    {
+      "id": "supply",
+      "name": "Improved Logistics",
+      "description": "+25% supply income",
+      "cost": 1
+    },
+    {
+      "id": "rations",
+      "name": "Field Rations",
+      "description": "+15 morale",
+      "cost": 1
+    },
+    {
+      "id": "reserve",
+      "name": "Emergency Reserves",
+      "description": "+300 immediate supplies",
+      "cost": 1
+    },
+    {
+      "id": "cover",
+      "name": "Field Fortification",
+      "description": "25% less damage in cover",
+      "cost": 2
+    }
+  ],
+  "unit": [],
+  "version": "0.10.1"
+}
