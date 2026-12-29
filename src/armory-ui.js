@@ -50,7 +50,7 @@ function preview(f,k){
   g.drawImage(vehicleSprite(VEH,spr,0,false,ppm,false,0,kit),W/2-(7+mid)*ppm,foot-4.8*ppm,16*ppm,5*ppm);
  }else{
   const list=SIDES[f][k][1],per=Math.ceil(list.length/(list.length>6?2:1)),r=recordOf(k),kit=r?unitBonus(campSave(),k).kit:0,s=per>4?1.6:2.2,gap=Math.min(150,(W-130)/Math.max(1,per-1));
-  list.forEach((m,i)=>{const row=Math.floor(i/per),n=row?list.length-per:per,x=W/2+(i%per-(n-1)/2)*gap,y=foot-(list.length>per&&!row?92:0);g.drawImage(soldierSprite(f,m.s,i%2?"k":"s",false,3,kit,k),x-60*s,y-112*s,150*s,124*s)});
+  list.forEach((m,i)=>{const row=Math.floor(i/per),n=row?list.length-per:per,x=W/2+(i%per-(n-1)/2)*gap,y=foot-(list.length>per&&!row?92:0);g.drawImage(soldierSprite(f,window.PB?.has(f)?m.w:m.s,i%2?"k":"s",false,3,kit,k),x-60*s,y-112*s,150*s,124*s)});
  }
  return c;
 }

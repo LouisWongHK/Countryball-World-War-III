@@ -15,6 +15,8 @@ function drawHelicopter(x,y,dir=1,frame=0,crashed=false){const k=Math.max(.35,U/
  blit(img,x,y,264*k,112*k,132*k,64*k,dir,1,1,true)}
 function bubble(x,y,text,col){cx.font="700 "+clamp(U*1.5,11,15)+"px sans-serif";const w=cx.measureText(text).width+10;cx.fillStyle="#f4efdcee";cx.fillRect(x-w/2,y-18,w,17);cx.beginPath();cx.moveTo(x-3,y-1);cx.lineTo(x,y+4);cx.lineTo(x+3,y-1);cx.fill();cx.fillStyle=col||"#3a0d08";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(text,x,y-9)}
 function shadow(x,y,w){if(PW.ready&&cx===cv.getContext("2d"))return PW.shadow(x,y,w);cx.fillStyle="#0c080455";cx.beginPath();cx.ellipse(x,y,w,w*.22,0,0,TAU);cx.fill()}
+/* low sandbag parapet that hides the legs but leaves face and weapon in view */
+function trenchLip(x,y){cx.save();cx.lineWidth=1;cx.strokeStyle="#2e2515";for(const [dx,dy,col] of [[-.72,.12,"#8f7d55"],[.04,.16,"#a08d62"],[.8,.11,"#897650"]]){cx.fillStyle=col;cx.beginPath();cx.ellipse(x+dx*U,y+dy*U,U*.46,U*.2,0,0,TAU);cx.fill();cx.stroke()}cx.restore()}
 function drawRoleBadge(u,x,y){
  const roles={
   rifle:{label:"RIFLE",color:"#91a978",mark:"chevron"},
@@ -135,7 +137,7 @@ function render(){cx.setTransform(DPR,0,0,DPR,0,0);const sh=cam.shake,ox=(R()-.5
     if(!trenchy&&!m.res&&((m.pin||0)>55||m.stance==="prone")){shadow(x,y,U*1.6);window.PB&&(PB.m=m),drawProne(P.key,"fire",m.s,m.flash>.07,x,y,dir);drawVeterancy(m,x,y-U*1.8);if(m.hit>0)disc(cx,x,y-U,U*.35,"#b8321ecc");return}
     if(m.res&&m.res.stage==="treat"){shadow(x,y,U*.8);window.PB&&(PB.m=m),drawSoldier(P.key,m.s,"k",false,x,y,dir,1,Math.max(m.kitTier||0,m.visualKit||0),m.squadKind);drawVeterancy(m,x,y-U*1.8);return}
     const inT=trenchy&&!m.moving&&!m.res,pose=m.moving?"w"+(Math.floor(m.walk)%6):m.stance==="crouch"?"k":(u.cover&&!inT)||u.dig||u.lay||(m.pin||0)>55?"k":"s",fl=m.flash>.07&&m.s!=="remote";
-    if(inT){window.PB&&(PB.m=m),drawSoldier(P.key,m.s,pose,fl,x,y+U*.75,dir,1,Math.max(m.kitTier||0,m.visualKit||0),m.squadKind,.62);drawVeterancy(m,x,y-U*1.4);cx.fillStyle="#2a2013";cx.fillRect(x-U*.9,y-U*.9,U*1.9,U*.22)}
+    if(inT){/* stagger neighbours across the trench so a full squad does not merge into one column */const tx=x+(window.PB&&PB.has(P.key)?(u.m.indexOf(m)%2?U*.55:-U*.55):0);window.PB&&(PB.m=m),drawSoldier(P.key,m.s,pose,fl,tx,y+U*.5,dir,1,Math.max(m.kitTier||0,m.visualKit||0),m.squadKind,window.PB&&PB.has(P.key)?.84:.62);drawVeterancy(m,tx,y-U*2.1);trenchLip(tx,y+(window.PB&&PB.has(P.key)?U*.07:-U*.79))}
     else{shadow(x,y,U*.8);window.PB&&(PB.m=m),drawSoldier(P.key,m.s,pose,fl,x-(m.flash>.1?dir:0),y,dir,1,Math.max(m.kitTier||0,m.visualKit||0),m.squadKind);drawVeterancy(m,x,y-U*1.8)}
     if(m.hit>0)disc(cx,x,y-U*2,U*.35,"#b8321ecc")}})}}
  L.sort(sortByDepth);for(const o of L){if(gl&&o.key)PW.prop(o.key,o.x,sy(o.y),o.f);else o.f()}if(gl)PW.end();

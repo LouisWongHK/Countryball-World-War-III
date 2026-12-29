@@ -29,7 +29,7 @@ function cry(x,weak,fresh){if(mute||!ac||!G)return;const v=hearing(x);if(v<=.03|
 function talk(){/* Troop speech is disabled; battlefield effects remain active. */}
 /* ---------- casualties ---------- */
 const BLEED=[100,62,36];
-function fallBody(f,x,y,dir,t=150,m){G.fx.push({type:"body",fac:f,x,y,dir,t,fall:0,s:m?.s,squadKind:m?.squadKind});const b=G.fx.filter(q=>q.type==="body");if(b.length>90)b[0].t=0;blood(x,y,1)}
+function fallBody(f,x,y,dir,t=150,m){G.fx.push({type:"body",fac:f,x,y,dir,t,fall:0,s:m?.s,w:m?.w,squadKind:m?.squadKind});const b=G.fx.filter(q=>q.type==="body");if(b.length>90)b[0].t=0;blood(x,y,1)}
 function blood(x,y,s){if(!bgx)return;const r={x,y,s};G.blood.push(r);if(G.blood.length>260)G.blood.shift();stain(bgx,r,S)}
 function down(u,m){const P=G.P[u.p],wounds=(m.wounds||0)+1;m.lastOutcome="WIA / DOWN";m.res=null;if(!m.woundedLogged){m.woundedLogged=true;if(G.stats?.[u.p])G.stats[u.p].wounded++}
  const c={m:Object.assign(m,{hp:0,wounds,pin:0,moving:false}),p:u.p,uid:u.id,k:u.k,lane:u.lane,fac:P.key,dir:P.dir,x:m.x,y:m.y,bleed:BLEED[wounds-1],r:null,stage:null,t:0,age:0,cryT:2+R()*2,state:"down",seed:R()*9,killer:m.killer||null};
